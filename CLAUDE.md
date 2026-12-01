@@ -4,15 +4,18 @@
 기획서 → TC → TS(Playwright) → 실행 → 리포트. 학습·포트폴리오용.
 
 ## 대상
-- 서비스: Practice Software Testing - Toolshop (Web)
-- 기획서 기준: https://practicesoftwaretesting.com
-- 테스트 실행: https://with-bugs.practicesoftwaretesting.com (의도적 결함 포함 버전)
-- 이전 실습(TodoMVC) 파일은 tests/add-todo/, specs/smoke-add-todo.md에 남아 있음. 수정·확장하지 않는다.
+- 테스트 대상(서비스, 화면)은 docs/requirements/의 기획서에서 파악한다.
+- 실행 URL은 playwright.config.ts의 baseURL을 따르고, 실행할 때 환경변수 BASE_URL로 바꿀 수 있다.
+- 요청받지 않은 기존 테스트 파일은 수정하지 않는다.
 
 ## 폴더
 - 기획서: docs/requirements/*.pptx (원본 수정은 요청받았을 때만)
 - TC 양식: docs/templates/tc-template.xlsx
-- TC 원본: tc/toolshop-<화면>-tc.xlsx (예: tc/toolshop-main-tc.xlsx)
+- TC 원본: tc/<명칭>_TC_<YYYYMMDD>.xlsx
+  - 명칭은 기획서 표지의 서비스명 + 화면명, 공백은 _ (예: <서비스명>_<화면명>_TC_20261202.xlsx)
+  - 날짜는 TC를 작성·갱신한 날
+  - 기획서 개정으로 TC를 갱신할 때는 git mv로 새 날짜로 이름만 바꾼다
+- TC 시트 이름 목록: docs/tc-sheet-names.md
 - TS 입력용 계획: specs/<화면>-<영역>.md (TC 중 자동화 대상만 변환)
 - TS: tests/<화면>/<시트명>-<No>.spec.ts
 - 리포트: reports/<YYYY-MM-DD>-<화면>.md
@@ -27,8 +30,8 @@
 ## TC 작성 (xlsx)
 - 양식을 복사해서 쓴다. 열:
   No | 대분류 | 중분류 | 소분류 | 테스트 항목 | 사전 조건 | 상세 스텝 | 기대 결과 | PC | MO | BTS | 비고 | 테스터 | 날짜 | 자동화
-- 상단 Test Build 칸 옆에 기획서 버전을 적는다 (기획서: 화면설계서 v0.1)
-- TC 식별: 시트명 + No (예: 03_검색·필터-12)
+- 상단 Test Build 칸 옆에 기획서 문서명과 버전을 적는다 (예: 기획서: 화면설계서 v0.1)
+- TC 식별: 시트명 + No (예: 03_<시트 이름>-12)
 - 자동화: 자동 / 수동만 쓴다. 한 행에 자동과 수동이 섞이면 행을 나눈다.
 - 결과 열 PC / MO 초기값은 No Run. 종합 시트 집계가 모든 TC 시트의 실제 TC 범위를 참조하게 한다.
 - 스타일
@@ -39,7 +42,9 @@
   - 기대 결과는 한 행에 하나. "~ 출력됨 / 출력되지 않음 / ~로 이동됨 / ~순으로 정렬됨"
   - 같은 스텝의 기대 결과가 여럿이면 행을 나누고 위와 같은 칸은 비운다 (셀 병합 안 함)
   - 대분류·중분류·소분류는 위 TC와 값이 같고 상위 분류도 같으면 비운다
-  - 다른 화면은 진입까지만 쓰고 비고에 "상세 내용은 ~ 화면 TC 참조"
+  - 다른 화면은 진입까지만 쓰고 비고에 "상세 내용은 '<시트명>' 시트 참조"
+    - 시트명은 docs/tc-sheet-names.md의 이름을 쓴다. 목록에 없으면 기획서의 화면 흐름·메뉴 이름으로 가제를 정해 목록에 추가한다
+    - 그 화면 TC를 실제로 작성할 때 시트명을 확정하고 목록을 갱신한다
 - 테두리
   - 대분류, 중분류, 소분류, 테스트 항목, 사전 조건, 상세 스텝 열은 열마다 따로 그룹 테두리를 적용한다
     - 그 열에 값이 새로 시작되는 행: 위쪽 테두리
@@ -51,15 +56,17 @@
   - 양식의 빈 행 서식을 그대로 쓰지 않고 실제 TC 행 수만큼만 서식을 적용한다
   - 마지막 TC 행 아래의 남은 양식 행은 값과 서식을 모두 삭제한다
   - 모든 시트 눈금선 숨김
+  - 양식의 조건부 서식·데이터 유효성 검사는 XML 수준에서 유지한다. 라이브러리가 버리는 확장(예: 데이터 막대의 x14 설정)은 양식 XML에서 다시 넣고, 결과 파일을 풀어서 들어갔는지 확인한다
+  - 결과 상태별 색상 규칙과 드롭다운 목록은 실제 TC 행 전체에 적용한다
 - 근거 없는 기대 결과는 쓰지 않는다. 비고에는 리뷰 번호로 참조하지 말고 내용을 직접 적는다 (예: "확인 필요: 지원 언어 미정")
 - 응답 조작이 필요한 케이스(서버 오류, 로딩, 이미지 실패)는 비고에 "TS에서 route로 응답 조작"
-- 작성 후 엑셀을 PDF나 이미지로 변환해서 테두리가 규칙대로 그려졌는지 직접 확인한다
+- 작성 후 엑셀을 PDF나 이미지로 변환해서 테두리와 데이터 막대가 규칙대로 그려졌는지 직접 확인한다
 
 ## TS
 - 자동화 "자동"인 TC만 TS로 만든다. TS 제목은 "[시트명-No] 테스트 항목"
 - locator: getByRole > getByLabel > getByPlaceholder > getByText > getByTestId > CSS
 - waitForTimeout 금지, web-first assertion 사용. 기대 결과마다 assertion 1개 이상
-- PC = chromium 1280px, MO = webkit 390px 프로젝트로 실행
+- PC / MO 화면 너비는 기획서의 반응형 기준을 따른다. 기획서에 없으면 PC = chromium 1280px, MO = webkit 390px 프로젝트로 실행
 
 ## healer
 - locator와 대기 방식만 고친다. expect와 기대값은 바꾸지 않는다.

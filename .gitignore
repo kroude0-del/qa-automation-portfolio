@@ -170,3 +170,6 @@ vite.config.ts.timestamp-*
 
 # Playwright MCP 브라우저 스냅샷
 /.playwright-mcp/
+
+# Office 잠금 파일
+~$*
