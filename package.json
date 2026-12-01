@@ -18,6 +18,7 @@
   "homepage": "https://github.com/kroude0-del/qa-automation-portfolio#readme",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
