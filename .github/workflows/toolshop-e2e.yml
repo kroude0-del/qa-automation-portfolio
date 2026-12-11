@@ -1,0 +1,86 @@
+name: Toolshop E2E (Docker)
+
+# Runs the Toolshop TS against Toolshop started from the published Docker images
+# (docker/toolshop/compose.yml), so the hosted site's bot check is not involved.
+#
+# License: testsmith-io/practice-software-testing allows private, internal,
+# non-commercial use only and forbids hosting or distributing a public copy.
+# The app runs only inside this job and is never exposed. HTML reports and
+# traces contain app screens, so they are uploaded only when tests fail and
+# kept for 3 days. Pass/fail counts go to the job summary.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  e2e:
+    name: e2e (${{ matrix.sprint }})
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sprint: [ sprint5, sprint5-with-bugs ]
+    # The with-bugs version is expected to fail tests (it contains seeded defects).
+    # Its failures are reported in the summary but do not mark the workflow as failed.
+    continue-on-error: ${{ matrix.sprint == 'sprint5-with-bugs' }}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+        cache: npm
+    - name: Install dependencies
+      run: npm ci
+    - name: Get Playwright version
+      id: playwright-version
+      run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+    - name: Cache Playwright browsers
+      id: playwright-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}-chromium-webkit
+    - name: Install Playwright browsers
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
+      run: npx playwright install --with-deps chromium webkit
+    - name: Install Playwright system dependencies
+      if: steps.playwright-cache.outputs.cache-hit == 'true'
+      run: npx playwright install-deps chromium webkit
+    # Starts the containers, seeds the database, adds test data and creates a
+    # test account with a random password (exported to the job env, masked)
+    - name: Start Toolshop (${{ matrix.sprint }})
+      run: bash scripts/toolshop.sh up ${{ matrix.sprint }}
+    # Traces are kept for failed tests only. The with-bugs version runs without
+    # retries: its failures are expected and retries would only add time.
+    - name: Run Toolshop TS
+      run: >-
+        npx playwright test tests/main tests/seed.spec.ts
+        --reporter=list,json,html --workers=2 --trace=retain-on-failure
+        --retries=${{ matrix.sprint == 'sprint5-with-bugs' && '0' || '2' }}
+      env:
+        BASE_URL: http://localhost:4200
+        PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        PLAYWRIGHT_HTML_OPEN: never
+    - name: Job summary
+      if: ${{ !cancelled() }}
+      run: |
+        if [ -f results.json ]; then
+          node scripts/report-summary.mjs results.json "Toolshop ${{ matrix.sprint }}" >> "$GITHUB_STEP_SUMMARY"
+        else
+          echo "No results.json (tests did not run)" >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: Upload report and traces (failures only)
+      if: ${{ failure() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: toolshop-report-${{ matrix.sprint }}
+        path: |
+          playwright-report/
+          test-results/
+        retention-days: 3
+    - name: Container logs (failures only)
+      if: ${{ failure() }}
+      run: docker compose -f docker/toolshop/compose.yml logs --tail=200

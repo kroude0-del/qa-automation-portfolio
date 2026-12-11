@@ -173,3 +173,11 @@ vite.config.ts.timestamp-*
 
 # Office 잠금 파일
 ~$*
+
+# Toolshop local test account (generated per run)
+docker/toolshop/.env.test
+
+# local Linux runs (scratch)
+.bugs-run.log
+.linux-results/
+results.json
