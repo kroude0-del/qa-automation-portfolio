@@ -11,8 +11,14 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+const BASE_URL = process.env.BASE_URL || 'https://practicesoftwaretesting.com';
+const IS_TODOMVC = BASE_URL.includes('demo.playwright.dev');
+
 export default defineConfig({
   testDir: './tests',
+  /* TodoMVC practice tests use paths relative to demo.playwright.dev.
+     They run only when BASE_URL points there, e.g. BASE_URL=https://demo.playwright.dev */
+  testIgnore: IS_TODOMVC ? ['main/**', 'seed.spec.ts'] : ['add-todo/**'],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -26,7 +32,9 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. Override with BASE_URL. */
-    baseURL: process.env.BASE_URL || 'https://demo.playwright.dev',
+    baseURL: BASE_URL,
+    /* Toolshop marks elements with data-test; the TodoMVC demo uses data-testid */
+    testIdAttribute: IS_TODOMVC ? 'data-testid' : 'data-test',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',

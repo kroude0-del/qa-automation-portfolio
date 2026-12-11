@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('seed', async ({ page }) => {
-  await page.goto('/todomvc/');
-  await expect(page.getByPlaceholder('What needs to be done?')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Practice Software Testing - Toolshop' })).toBeVisible();
+  await expect(page.getByTestId('product-name').first()).toBeVisible();
 });
