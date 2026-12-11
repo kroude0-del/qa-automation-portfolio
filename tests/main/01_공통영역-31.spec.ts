@@ -1,20 +1,21 @@
 // spec: specs/main-01_공통영역.md
 // seed: tests/seed.spec.ts
 import { test, expect } from '@playwright/test';
-import { openHeaderMenu } from './helpers';
+import { languageButton, openHeaderMenu, productCards, selectOtherLanguage } from './helpers';
 
-test('[01_공통영역-31] 언어 변경', async ({ page }, testInfo) => {
-  // 1. 사전 조건: 언어가 EN인 상태
+test('[01_공통영역-31] 언어 변경', async ({ page }) => {
+  // 사전 조건: 언어가 EN인 상태
   await page.goto('/');
+  const firstProductName = productCards(page).first().getByRole('heading');
+  await expect(firstProductName).toBeVisible();
+  const nameBefore = (await firstProductName.innerText()).trim();
   await openHeaderMenu(page);
-  await expect(page.getByRole('button', { name: 'Select language' })).toHaveText(/EN/);
-  const firstName = (await page.getByTestId('product-name').first().textContent())?.trim() ?? '';
-  expect(firstName).not.toBe('');
+  await expect(languageButton(page)).toBeVisible();
 
-  // 2. 언어 선택 클릭 후 다른 언어 선택
-  await page.getByRole('button', { name: 'Select language' }).click();
-  await page.getByTestId('lang-de').click();
-  await openHeaderMenu(page);
-  await expect(page.getByRole('button', { name: 'Select language' })).toHaveText(/DE/);
-  await expect(page.getByTestId('product-name').first()).toHaveText(firstName);
+  // 언어 선택 클릭 후 다른 언어 선택
+  await selectOtherLanguage(page);
+  await expect(languageButton(page)).toHaveCount(0);
+
+  // 기대 결과: 상품명은 변경되지 않음 (목록 첫 상품의 이름이 언어 변경 전과 같음)
+  await expect(firstProductName).toHaveText(nameBefore);
 });

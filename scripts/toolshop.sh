@@ -28,6 +28,8 @@ wait_for() { # url timeout_seconds
 
 seed() {
   "${COMPOSE[@]}" exec -T laravel-api php artisan migrate:fresh --seed --force >/dev/null
+  # The API caches lists (brands, categories, products); clear it so new seed IDs are served
+  "${COMPOSE[@]}" exec -T laravel-api php artisan cache:clear >/dev/null 2>&1
   wait_for "$API_URL/status" 120
   node scripts/toolshop-data.mjs "$API_URL"
 }

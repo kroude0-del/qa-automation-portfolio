@@ -1,12 +1,12 @@
 // spec: specs/main-01_공통영역.md
 // seed: tests/seed.spec.ts
 import { test, expect } from '@playwright/test';
+import { bannerImage } from './helpers';
 
-test('[01_공통영역-37] 배너 출력', async ({ page }, testInfo) => {
-  // 1. 메인 화면(`/`)에 진입한다.
+test('[01_공통영역-37] 배너 출력', async ({ page }) => {
   await page.goto('/');
 
-  // 2. 배너 영역 확인
-  await expect(page.getByRole('img', { name: 'Banner' })).toHaveCount(1);
-  await expect(page.getByRole('img', { name: 'Banner' })).toBeVisible();
+  // 배너 영역 확인: 배너 이미지 1장 출력됨
+  await expect(bannerImage(page)).toHaveCount(1);
+  await expect(bannerImage(page)).toBeVisible();
 });

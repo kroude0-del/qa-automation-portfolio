@@ -12,11 +12,14 @@ const API = process.argv[2] || process.env.TOOLSHOP_API_URL || 'http://localhost
 const ENV_FILE = new URL('../docker/toolshop/.env.test', import.meta.url);
 
 // Products the TC needs but the seed data does not contain.
+// Names use words of 4+ characters: the app's search matches whole words and
+// ignores short ones, so "Testdata Minprice" finds exactly one product (words also match as prefixes, so no name is a prefix of another).
+// tests/main/helpers.ts refers to these names (TEST_PRODUCTS).
 const PRODUCTS = [
-  { name: 'QA Boundary 100.00', price: 100.0, stock: 10 },  // price filter max boundary
-  { name: 'QA Boundary 10.00', price: 10.0, stock: 10 },    // price filter min boundary
-  { name: 'QA Under 1.00', price: 0.99, stock: 10 },        // below default min (1)
-  { name: 'QA Out Of Stock', price: 20.0, stock: 0 },       // out of stock
+  { name: 'Testdata Maxprice', price: 100.0, stock: 10 },  // price filter max boundary
+  { name: 'Testdata Minprice', price: 10.0, stock: 10 },    // price filter min boundary, cart TCs
+  { name: 'Testdata Underone', price: 0.99, stock: 10 },     // below default min (1)
+  { name: 'Testdata Soldout', price: 20.0, stock: 0 },     // out of stock
 ];
 
 async function call(method, path, body, token) {
@@ -38,7 +41,17 @@ async function call(method, path, body, token) {
 
 const list = (d) => (Array.isArray(d) ? d : d.data);
 
+// Brands named in the spec (MAIN-01 (7)). The with-bugs seed uses placeholder
+// names ("Brand name 1" ...), so make sure both versions have these.
+const SPEC_BRANDS = ['ForgeFlex Tools', 'MightyCraft Hardware'];
+
 async function main() {
+  for (const name of SPEC_BRANDS) {
+    const existing = list(await call('GET', '/brands'));
+    if (existing.some((b) => b.name === name)) continue;
+    await call('POST', '/brands', { name, slug: name.toLowerCase().replace(/\s+/g, '-') });
+    console.log(`created brand: ${name}`);
+  }
   const brands = list(await call('GET', '/brands'));
   const categories = list(await call('GET', '/categories/tree'));
   const images = list(await call('GET', '/images'));
