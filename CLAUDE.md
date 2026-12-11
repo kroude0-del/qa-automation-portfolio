@@ -75,8 +75,15 @@
 
 ## TS
 - 자동화 "자동"인 TC만 TS로 만든다. TS 제목은 "[시트명-No] 테스트 항목"
-- locator: getByRole > getByLabel > getByPlaceholder > getByText > getByTestId > CSS
+- TS의 locator와 기대값은 기획서에 있는 것만 근거로 한다
+  - locator는 역할 + 기획서의 화면 문구를 우선한다. data-test, 내부 버튼 이름(aria-label)은 마지막 수단
+  - 우선순위: getByRole > getByLabel > getByPlaceholder > getByText > getByTestId > CSS
+  - 이동 확인은 URL 경로·형식 대신 도착 화면에 있어야 할 요소로 한다 (기획서에 URL 정의 없음)
+  - 기획서에 없는 값(번역 문구 등)은 기대값에 쓰지 않는다. 예: 언어 변경은 "언어 코드 변경 + 메뉴 문구가 영어와 달라짐"으로 확인
+  - 특정 상품·검색어가 필요하면 테스트 데이터 스크립트(scripts/toolshop-data.mjs)로 넣은 상품을 이름으로 지정한다. 목록의 위치(첫 번째 상품 등)에 기대지 않는다
+  - 상품 상세 등 범위 밖 화면의 준비 동작은 helper에 둔다. 준비 동작은 다른 시트가 다루는 기능에 기대지 않게 고른다 (예: 01 시트는 검색 버튼 대신 Enter로 검색)
 - waitForTimeout 금지, web-first assertion 사용. 기대 결과마다 assertion 1개 이상
+- 대기 시간: 요소를 못 찾을 때 오래 기다리지 않게 actionTimeout 10초, navigationTimeout 15초(playwright.config.ts), assertion 5초. toPass에는 timeout을 지정한다
 - PC / MO 화면 너비는 기획서의 반응형 기준을 따른다. 기획서에 없으면 PC = chromium 1280px, MO = webkit 390px 프로젝트로 실행
 - 로그인 계정
   - 공용 데모 계정은 사용하지 않는다. 전용 테스트 계정을 환경변수로 받고, 저장소에 넣지 않는다
@@ -84,8 +91,10 @@
   - 로그인에 실패하면 재시도하지 않는다 (계정 잠금 방지)
 
 ## healer
+- healer는 정상 버전에서만 사용한다. 결함 버전 화면에 맞추려고 locator나 기대값을 바꾸지 않는다 (결함 문구나 빠진 요소를 정상으로 받아들이게 됨)
 - locator와 대기 방식만 고친다. expect와 기대값은 바꾸지 않는다.
 - 기대 결과와 실제가 다르면 테스트를 고치지 않고 "제품 결함 의심"으로 리포트한다.
+- 결함 버전에서 실패하면 healer로 고치지 않고 분류한다: 제품 결함 의심 / 사전 조건 Block(다른 제품 결함으로 사전 조건을 못 만듦) / 스크립트 결함 / 데이터 차이. 스크립트 결함은 TS를 기획서 기준으로 다시 잡아 정상 버전에서 검증한다
 
 ## 실행 결과와 리포트
 - MO 공식 결과는 Linux WebKit 실행 기준이다. Windows WebKit 결과는 참고용이다 (Windows WebKit은 AVIF 이미지 등 일부 기능을 지원하지 않음)

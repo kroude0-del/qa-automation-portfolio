@@ -33,6 +33,11 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('')`. Override with BASE_URL. */
     baseURL: BASE_URL,
+    /* Fail fast when an element is missing instead of waiting for the 30s test timeout.
+       Assertions keep the default 5s (expect.timeout). */
+    actionTimeout: 10_000,
+    navigationTimeout: 15_000,
+
     /* Toolshop marks elements with data-test; the TodoMVC demo uses data-testid */
     testIdAttribute: IS_TODOMVC ? 'data-testid' : 'data-test',
 

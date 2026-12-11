@@ -4,15 +4,13 @@
 
 TC 원본 `tc/Toolshop_메인_TC_20261202.xlsx`의 `01_공통영역` 시트에서 TS 대상만 옮긴 계획이다. 대상은 자동화가 "자동"이고 비고에 "확인 필요"·"테스트 데이터 확보 필요"가 없는 TC 행이다. TC 1행 = 테스트 1개.
 
-**공통 규칙**
-- 실행 URL은 `playwright.config.ts`의 baseURL(기본 https://practicesoftwaretesting.com). `page.goto('/')`처럼 상대 경로를 쓴다.
-- 테스트 ID 속성은 `data-test`다. `getByTestId('nav-home')`은 `[data-test="nav-home"]`를 찾는다.
-- locator 우선순위: getByRole > getByLabel > getByPlaceholder > getByText > getByTestId > CSS. `waitForTimeout` 금지, web-first assertion 사용. 기대 결과마다 assertion 1개 이상.
-- 프로젝트: PC(chromium 1280px), MO(webkit 390px, iPhone 12). 같은 테스트를 두 프로젝트에서 실행한다.
-- MO에서는 헤더 메뉴(Home, Categories, Contact, Sign in, 언어 선택, 사용자 메뉴)가 "Toggle navigation" 버튼 안에 접혀 있다. 헤더 메뉴를 확인하거나 클릭하기 전에 `tests/main/helpers.ts`의 `openHeaderMenu(page)`를 호출한다(PC에서는 아무 동작도 하지 않음).
-- MO에서는 필터 영역(정렬, 가격, 검색, 카테고리, 브랜드, 친환경)이 "Filters" 버튼 안에 접혀 있다. 필터를 쓰거나 확인하기 전에 `openFilters(page)`를 호출한다.
-- TC 결과 열이 N/A인 환경은 테스트 맨 앞에서 `skipOn(testInfo, 'MO', '이유')`로 건너뛴다.
-- 로그인이 필요한 TC는 `login(page, testInfo)`를 쓴다. 계정은 환경변수 `TOOLSHOP_EMAIL`, `TOOLSHOP_PASSWORD`에서 읽고, 없으면 skip된다. 계정 값을 코드에 쓰지 않는다.
+**공통 규칙** (CLAUDE.md TS 규칙을 따른다)
+- 실행 URL은 `playwright.config.ts`의 baseURL. 로컬 Docker는 `BASE_URL=http://localhost:4200`. `page.goto('/')`처럼 상대 경로를 쓴다.
+- locator와 기대값은 기획서에 있는 것만 근거로 한다. 역할 + 기획서 화면 문구(Home, Categories, Contact, Sign in, EN, Cart, Sort, Search, 카테고리·브랜드 이름 등)를 우선하고, data-test와 내부 버튼 이름은 쓰지 않는다.
+- 이동 확인은 URL 대신 도착 화면의 요소로 한다: 메인 화면 = 상품 카드(가격 $0.00 형식)와 정렬 드롭다운, 문의하기 = 제목 "Contact", 로그인 = 로그인 버튼, 카테고리 페이지 = 선택한 카테고리 이름의 제목.
+- 특정 상품은 `scripts/toolshop-data.mjs`가 넣은 테스트 데이터 상품(`TEST_PRODUCTS`)을 이름으로 지정한다. 로그인은 같은 스크립트가 만든 전용 계정(`TEST_USER_NAME` = QA Tester)을 쓴다.
+- 공용 동작은 `tests/main/helpers.ts`에 있다: MO 헤더 메뉴·필터 영역 열기(`openHeaderMenu`, `openFilters`), 검색(Enter), 전체 조회 조건 적용, 로그인, 상품 상세 열기·장바구니 담기(범위 밖 화면의 준비 동작).
+- 프로젝트: PC(chromium 1280px), MO(webkit 390px, iPhone 12). TC 결과 열이 N/A인 환경은 `skipOn(testInfo, 'MO', '이유')`로 건너뛴다.
 - 테스트 제목은 `[01_공통영역-<No>] <테스트 항목>`, 파일은 `tests/main/01_공통영역-<No>.spec.ts`. describe로 감싸지 않는다.
 
 ## Test Scenarios
