@@ -78,12 +78,18 @@
 - locator: getByRole > getByLabel > getByPlaceholder > getByText > getByTestId > CSS
 - waitForTimeout 금지, web-first assertion 사용. 기대 결과마다 assertion 1개 이상
 - PC / MO 화면 너비는 기획서의 반응형 기준을 따른다. 기획서에 없으면 PC = chromium 1280px, MO = webkit 390px 프로젝트로 실행
+- 로그인 계정
+  - 공용 데모 계정은 사용하지 않는다. 전용 테스트 계정을 환경변수로 받고, 저장소에 넣지 않는다
+  - 계정이 없으면 로그인 TC는 "테스트 계정 미확보"로 skip한다
+  - 로그인에 실패하면 재시도하지 않는다 (계정 잠금 방지)
 
 ## healer
 - locator와 대기 방식만 고친다. expect와 기대값은 바꾸지 않는다.
 - 기대 결과와 실제가 다르면 테스트를 고치지 않고 "제품 결함 의심"으로 리포트한다.
 
 ## 실행 결과와 리포트
+- MO 공식 결과는 Linux WebKit 실행 기준이다. Windows WebKit 결과는 참고용이다 (Windows WebKit은 AVIF 이미지 등 일부 기능을 지원하지 않음)
+- 실행 대상 사이트가 GitHub 호스팅 러너를 봇 확인으로 막으면, 그 사이트의 TS는 CI에서 제외하고 로컬이나 self-hosted 러너에서 실행한다. 제외 이유는 워크플로에 주석으로 남긴다
 - 실행 결과를 TC 파일의 PC / MO 열에 Pass / Fail / Block / N/A로 반영하고, Fail은 비고에 요약
 - 리포트: 시트별 결과, 실패 분류(제품 결함 의심 / 스크립트 결함 / 기획 모호), 에러 메시지, trace 경로
 

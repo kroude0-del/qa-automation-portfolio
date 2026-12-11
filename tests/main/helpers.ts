@@ -46,7 +46,8 @@ export async function openFilters(page: Page) {
 export function loginCredentials(testInfo: TestInfo) {
   const email = process.env.TOOLSHOP_EMAIL;
   const password = process.env.TOOLSHOP_PASSWORD;
-  testInfo.skip(!email || !password, 'TOOLSHOP_EMAIL / TOOLSHOP_PASSWORD 환경변수가 없어 로그인 TC를 건너뜀');
+  // 공용 데모 계정은 쓰지 않는다. 전용 테스트 계정을 확보하면 환경변수로 넣는다.
+  testInfo.skip(!email || !password, '테스트 계정 미확보 (TOOLSHOP_EMAIL / TOOLSHOP_PASSWORD 없음)');
   return { email: email!, password: password! };
 }
 

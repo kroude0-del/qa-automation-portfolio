@@ -32,8 +32,18 @@ jobs:
     - name: Install Playwright system dependencies
       if: steps.playwright-cache.outputs.cache-hit == 'true'
       run: npx playwright install-deps chromium webkit
-    - name: Run Playwright tests
+    - name: Type check
+      run: npx tsc --noEmit
+    # Toolshop TS (tests/main, tests/seed.spec.ts) is not run on GitHub-hosted runners.
+    # practicesoftwaretesting.com puts these runners behind a Cloudflare bot check
+    # ("Performing security verification", 403 on assets), so results would reflect
+    # the block, not the app. Run Toolshop TS locally or on a self-hosted runner.
+    # With BASE_URL set to the TodoMVC demo, playwright.config.ts runs only the
+    # TodoMVC practice tests.
+    - name: Run Playwright tests (TodoMVC practice tests only)
       run: npx playwright test
+      env:
+        BASE_URL: https://demo.playwright.dev
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
