@@ -89,6 +89,7 @@
 
 ## 실행 결과와 리포트
 - MO 공식 결과는 Linux WebKit 실행 기준이다. Windows WebKit 결과는 참고용이다 (Windows WebKit은 AVIF 이미지 등 일부 기능을 지원하지 않음)
+  - 로컬에서 MO 공식 결과는 scripts/test-linux.sh로 낸다 (scripts/toolshop.sh up으로 앱을 띄운 뒤 실행, Playwright 공식 Linux 이미지 사용)
 - 실행 대상 사이트가 GitHub 호스팅 러너를 봇 확인으로 막으면, 그 사이트의 TS는 CI에서 제외하고 로컬이나 self-hosted 러너에서 실행한다. 제외 이유는 워크플로에 주석으로 남긴다
 - 실행 결과를 TC 파일의 PC / MO 열에 Pass / Fail / Block / N/A로 반영하고, Fail은 비고에 요약
 - 리포트: 시트별 결과, 실패 분류(제품 결함 의심 / 스크립트 결함 / 기획 모호), 에러 메시지, trace 경로
