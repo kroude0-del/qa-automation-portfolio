@@ -1,0 +1,58 @@
+# Toolshop (Practice Software Testing) test environment.
+#
+# Runs the published images from Docker Hub. The Toolshop source code is not part
+# of this repository. License: testsmith-io/practice-software-testing allows
+# private, internal, non-commercial use only; do not host a public copy or
+# redistribute the images or their content.
+#
+# Usage: scripts/toolshop.sh up [sprint5|sprint5-with-bugs]
+name: toolshop
+
+services:
+  laravel-api:
+    image: testsmith/practice-software-testing-${SPRINT:-sprint5}-api:${TOOLSHOP_TAG:-2.5}
+    environment:
+      - PHP_OPCACHE_VALIDATE_TIMESTAMPS=1
+      - DB_PORT=3306
+      - DB_HOST=mariadb
+      - host=localhost
+      - DISABLE_LOGGING=true
+    volumes:
+      - api-code:/var/www
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  angular-ui:
+    image: testsmith/practice-software-testing-${SPRINT:-sprint5}-ui:${TOOLSHOP_TAG:-2.5}
+    command: ["ng", "serve", "--host", "0.0.0.0", "--port", "4200"]
+    ports:
+      - "4200:4200"
+
+  # Official nginx image with our own config (the published web image is arm64 only).
+  web:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - api-code:/var/www:ro
+    ports:
+      - "8091:80"
+    depends_on:
+      - laravel-api
+
+  mariadb:
+    image: yobasystems/alpine-mariadb:10.6.11
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: toolshop
+    # Not published to the host, to avoid clashing with a local MySQL on 3306.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot", "--silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  api-code:

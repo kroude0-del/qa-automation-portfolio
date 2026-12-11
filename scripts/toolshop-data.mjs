@@ -1,0 +1,104 @@
+// Prepares test data and a dedicated test account on a local Toolshop API.
+// Same steps for sprint5 and sprint5-with-bugs. Run after the database is seeded.
+//
+//   node scripts/toolshop-data.mjs [apiUrl]      (default http://localhost:8091)
+//
+// Writes the generated account to docker/toolshop/.env.test (gitignored).
+// The password is random per run and never committed.
+import { randomBytes } from 'node:crypto';
+import { writeFileSync, appendFileSync } from 'node:fs';
+
+const API = process.argv[2] || process.env.TOOLSHOP_API_URL || 'http://localhost:8091';
+const ENV_FILE = new URL('../docker/toolshop/.env.test', import.meta.url);
+
+// Products the TC needs but the seed data does not contain.
+const PRODUCTS = [
+  { name: 'QA Boundary 100.00', price: 100.0, stock: 10 },  // price filter max boundary
+  { name: 'QA Boundary 10.00', price: 10.0, stock: 10 },    // price filter min boundary
+  { name: 'QA Under 1.00', price: 0.99, stock: 10 },        // below default min (1)
+  { name: 'QA Out Of Stock', price: 20.0, stock: 0 },       // out of stock
+];
+
+async function call(method, path, body, token) {
+  const res = await fetch(API + path, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = text; }
+  if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 300)}`);
+  return data;
+}
+
+const list = (d) => (Array.isArray(d) ? d : d.data);
+
+async function main() {
+  const brands = list(await call('GET', '/brands'));
+  const categories = list(await call('GET', '/categories/tree'));
+  const images = list(await call('GET', '/images'));
+  const brand = brands.find((b) => b.name === 'MightyCraft Hardware') ?? brands[0];
+  // A leaf category under "Other" so hand/power tool category tests are not affected
+  const other = categories.find((c) => c.name === 'Other') ?? categories[0];
+  const leaf = (other.sub_categories ?? [])[0] ?? other;
+  const image = images[0];
+
+  for (const p of PRODUCTS) {
+    const found = list(await call('GET', `/products/search?q=${encodeURIComponent(p.name)}`));
+    if (found.some((x) => x.name === p.name)) {
+      console.log(`skip (exists): ${p.name}`);
+      continue;
+    }
+    const created = await call('POST', '/products', {
+      name: p.name,
+      description: 'Test data for boundary and stock TCs.',
+      price: p.price,
+      stock: p.stock,
+      category_id: leaf.id,
+      brand_id: brand.id,
+      product_image_id: image.id,
+      is_location_offer: 0,
+      is_rental: 0,
+      co2_rating: 'C',
+    });
+    const check = await call('GET', `/products/${created.id}`);
+    console.log(`created: ${p.name} price=${check.price} stock=${check.stock ?? check.in_stock}`);
+  }
+
+  // Dedicated account with a random password for this run
+  const email = `qa-${randomBytes(4).toString('hex')}@example.test`;
+  const password = `Qa!${randomBytes(9).toString('base64url')}9`;
+  const person = { first_name: 'QA', last_name: 'Tester', email, password, dob: '1990-01-01', phone: '0123456789' };
+  try {
+    // sprint5: nested address object
+    await call('POST', '/users/register', {
+      ...person,
+      address: { street: 'Test street 1', city: 'Test city', state: 'Test', country: 'NL', postal_code: '1234AA' },
+    });
+  } catch (e) {
+    if (!String(e.message).includes('-> 422')) throw e;
+    // sprint5-with-bugs: flat address fields
+    await call('POST', '/users/register', {
+      ...person,
+      address: 'Test street 1', city: 'Test city', state: 'Test', country: 'NL', postcode: '1234AA',
+    });
+  }
+  await call('POST', '/users/login', { email, password });
+  writeFileSync(ENV_FILE, `TOOLSHOP_EMAIL=${email}\nTOOLSHOP_PASSWORD=${password}\n`);
+  console.log(`account created: ${email} (credentials in docker/toolshop/.env.test)`);
+
+  if (process.env.GITHUB_ENV) {
+    console.log(`::add-mask::${password}`);
+    appendFileSync(process.env.GITHUB_ENV, `TOOLSHOP_EMAIL=${email}\nTOOLSHOP_PASSWORD=${password}\n`);
+  }
+}
+
+main().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});
