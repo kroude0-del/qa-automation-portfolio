@@ -13,8 +13,8 @@
 - TC 양식: docs/templates/tc-template.xlsx
 - TC 원본: tc/<명칭>_TC_<YYYYMMDD>.xlsx
   - 명칭은 기획서 표지의 서비스명 + 화면명, 공백은 _ (예: <서비스명>_<화면명>_TC_20261202.xlsx)
-  - 날짜는 TC를 작성·갱신한 날
-  - 기획서 개정으로 TC를 갱신할 때는 git mv로 새 날짜로 이름만 바꾼다
+  - 날짜를 바꾸는 경우(git mv로 새 날짜로 이름만 바꾼다): 기획서 개정 반영, TC 케이스 추가·수정·삭제
+  - 이름을 유지하는 경우: 기획서 리뷰 시트 기록, 실행 결과 기입, 서식 수정
 - TC 시트 이름 목록: docs/tc-sheet-names.md
 - TS 입력용 계획: specs/<화면>-<영역>.md (TC 중 자동화 대상만 변환)
 - TS: tests/<화면>/<시트명>-<No>.spec.ts
@@ -105,6 +105,7 @@
   - 로컬에서 MO 공식 결과는 scripts/test-linux.sh로 낸다 (scripts/toolshop.sh up으로 앱을 띄운 뒤 실행, Playwright 공식 Linux 이미지 사용)
 - 실행 대상 사이트가 GitHub 호스팅 러너를 봇 확인으로 막으면, 그 사이트의 TS는 CI에서 제외하고 로컬이나 self-hosted 러너에서 실행한다. 제외 이유는 워크플로에 주석으로 남긴다
 - 실행 결과를 TC 파일의 PC / MO 열에 Pass / Fail / Block / N/A로 반영하고, Fail은 비고에 요약
+  - 반영은 scripts/tc-results.py로 한다 (pip install -r scripts/requirements.txt 후 python scripts/tc-results.py --results results.json --target "sprint5-with-bugs, image 2.5"). 공식 결과는 결함 버전을 Linux에서 실행한 JSON(PLAYWRIGHT_JSON_OUTPUT_NAME=results.json scripts/test-linux.sh --reporter=list,json)만 쓴다. Block은 '사전 조건:' test.step에서 실패한 경우, 결함·이슈 매핑은 reports/defects-main.json
 - 리포트: 시트별 결과, 실패 분류(제품 결함 의심 / 스크립트 결함 / 기획 모호), 에러 메시지, trace 경로
 
 ## Git
