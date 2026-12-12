@@ -4,8 +4,9 @@ import { test, expect } from '@playwright/test';
 import { headerNav, loginButton, openHeaderMenu } from './helpers';
 
 test('[01_공통영역-24] 로그인 이동', async ({ page }) => {
-  // 사전 조건: 로그아웃 상태 (새 브라우저 컨텍스트)
-  await page.goto('/');
+  await test.step('사전 조건: 로그아웃 상태 (새 브라우저 컨텍스트)', async () => {
+    await page.goto('/');
+  });
 
   // Sign in 클릭: 로그인 화면으로 이동됨 (도착 화면의 로그인 버튼)
   await openHeaderMenu(page);

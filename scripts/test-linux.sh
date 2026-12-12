@@ -10,7 +10,8 @@
 # The container joins the toolshop network. The UI calls the API at
 # localhost:8091, so a small proxy inside the container forwards
 # localhost:4200 -> angular-ui:4200 and localhost:8091 -> web:80.
-# Results: playwright-report/ and test-results/ in the repository.
+# Results: playwright-report/ and test-results/ in the repository. For a JSON report:
+#   PLAYWRIGHT_JSON_OUTPUT_NAME=results.json scripts/test-linux.sh --reporter=list,json
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -52,7 +53,7 @@ MSYS_NO_PATHCONV=1 docker run --rm --network "$NETWORK" --ipc=host \
   -v "$REPO_DIR:/work" -w /work \
   -e BASE_URL=http://localhost:4200 \
   -e TOOLSHOP_EMAIL -e TOOLSHOP_PASSWORD -e CI \
-  -e PLAYWRIGHT_HTML_OPEN=never \
+  -e PLAYWRIGHT_HTML_OPEN=never -e PLAYWRIGHT_JSON_OUTPUT_NAME \
   -e PROXY="$PROXY" \
   "$IMAGE" \
   bash -c 'node -e "$PROXY" & sleep 1; npx playwright test "$@"' bash "$@"
