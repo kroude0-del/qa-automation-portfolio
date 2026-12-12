@@ -26,6 +26,10 @@ export const CATEGORY_NAMES = [
 ];
 /** 기획서 MAIN-01 (7) 브랜드 필터 항목 */
 export const BRAND_NAMES = ['ForgeFlex Tools', 'MightyCraft Hardware'];
+/** 기획서 v0.2 MAIN-01 (1) 헤더 Categories 드롭다운 항목 */
+export const CATEGORY_MENU_ITEMS = ['Hand Tools', 'Power Tools', 'Other', 'Special Tools', 'Rentals'];
+/** 기획서 v0.2 MAIN-01 (1) 지원 언어 */
+export const SUPPORTED_LANGUAGES = ['DE', 'EL', 'EN', 'ES', 'FR', 'NL', 'TR'];
 
 // ---------------------------------------------------------------- 환경
 /** TC 결과 열이 N/A인 프로젝트에서 테스트를 건너뛴다. */
@@ -80,10 +84,15 @@ export async function openHeaderMenu(page: Page) {
   }).toPass({ timeout: 10_000 });
 }
 
-/** 다른 언어 선택: 언어 목록에서 EN이 아닌 첫 언어 */
-export async function selectOtherLanguage(page: Page) {
+/** 언어 메뉴의 항목 (언어 선택 버튼을 누르면 열림) */
+export function languageMenuItem(page: Page, code: string): Locator {
+  return page.getByRole('menu').getByRole('menuitem').filter({ hasText: new RegExp(`^\\s*${code}\\s*$`) });
+}
+
+/** 다른 언어 선택: 기획서 지원 언어 중 EN이 아닌 언어(DE)를 고른다 */
+export async function selectOtherLanguage(page: Page, code = 'DE') {
   await languageButton(page).click();
-  await page.getByRole('menu').getByRole('menuitem').filter({ hasNotText: /^\s*EN\s*$/ }).first().click();
+  await languageMenuItem(page, code).click();
 }
 
 // ---------------------------------------------------------------- 필터 영역 (MAIN-01 (3)~(8))
@@ -106,6 +115,11 @@ export function searchBox(page: Page): Locator {
   return page.locator('form').filter({ has: page.getByRole('button', { name: 'X', exact: true }) }).getByRole('textbox');
 }
 
+/** 가격 범위 슬라이더의 최소 핸들 (두 핸들 중 첫 번째) */
+export function minPriceHandle(page: Page): Locator {
+  return page.getByRole('slider').first();
+}
+
 /** 가격 범위 슬라이더의 최대 핸들 (두 핸들 중 두 번째) */
 export function maxPriceHandle(page: Page): Locator {
   return page.getByRole('slider').last();
@@ -115,9 +129,9 @@ export function filterCheckbox(page: Page, name: string): Locator {
   return page.getByRole('checkbox', { name, exact: true });
 }
 
-/** 지속가능성 필터: 라벨은 오픈 이슈라 화면 예시 문구 "Eco-friendly"로 찾는다 */
+/** 지속가능성 필터: 기획서 v0.2 MAIN-01 (8) 라벨 "Show only eco-friendly products" */
 export function ecoCheckbox(page: Page): Locator {
-  return page.getByRole('checkbox', { name: /eco-friendly/i });
+  return page.getByRole('checkbox', { name: 'Show only eco-friendly products' });
 }
 
 /**
@@ -184,6 +198,29 @@ export async function expectMainScreen(page: Page) {
 /** 배너 이미지 (MAIN-01 (2), 화면 예시 "BANNER IMAGE") */
 export function bannerImage(page: Page): Locator {
   return page.getByRole('img', { name: /banner/i });
+}
+
+// ---------------------------------------------------------------- 푸터 (MAIN-01 (12))
+/** 푸터: 화면 하단의 contentinfo 영역 (기획서 화면 "FOOTER · demo 안내 · GitHub · Privacy Policy · Banner photo") */
+export function footer(page: Page): Locator {
+  return page.getByRole('contentinfo');
+}
+
+/** 배너 사진 출처 링크: 푸터에서 소스 저장소(GitHub)와 개인정보 처리방침(Privacy Policy)이 아닌 링크 */
+export function bannerCreditLinks(page: Page): Locator {
+  return footer(page).getByRole('link').filter({ hasNotText: /GitHub|Privacy Policy/ });
+}
+
+/** 외부 링크를 눌러 새 탭이 열리는지 확인하고, 열린 탭을 돌려준다. 외부 사이트는 응답을 대신 채워 네트워크에 기대지 않는다. */
+export async function clickAndExpectNewTab(page: Page, link: Locator): Promise<Page> {
+  const context = page.context();
+  await context.route((url) => url.origin !== new URL(page.url()).origin, (route) =>
+    route.request().resourceType() === 'document'
+      ? route.fulfill({ contentType: 'text/html', body: '<html><body>external</body></html>' })
+      : route.continue(),
+  );
+  const [popup] = await Promise.all([context.waitForEvent('page'), link.click()]);
+  return popup;
 }
 
 // ---------------------------------------------------------------- 범위 밖 화면의 준비 동작

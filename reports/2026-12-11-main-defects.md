@@ -1,7 +1,7 @@
 # Toolshop 메인 화면 — 결함 버전 제품 결함 의심 목록 (2026-12-11)
 
 - 대상: Toolshop 결함 포함 버전 `sprint5-with-bugs` (Docker 이미지 태그 2.5, `scripts/toolshop.sh up sprint5-with-bugs`)
-- 기준: 화면설계서 v0.1 (`docs/requirements/toolshop-main-screen-spec.pptx`), TC `tc/Toolshop_메인_TC_20261211.xlsx`
+- 기준: 화면설계서 v0.1 (`docs/requirements/toolshop-main-screen-spec-v0.1.pptx`), TC `tc/Toolshop_메인_TC_20261211.xlsx`
 - 실행: 01_공통영역 TS 32개 × PC(chromium 1280px) / MO(webkit 390px, Linux 공식 이미지 `scripts/test-linux.sh`), 재시도 없이 3회 실행해 같은 결과 (재현율 3/3)
 - 정상 버전 `sprint5`에서는 같은 TS가 모두 통과 (65 통과, 1 skip: MO N/A)
 - BTS: GitHub Issues (라벨 `defect` + 환경 `PC` / `MO`). 심각도는 제안값이다
