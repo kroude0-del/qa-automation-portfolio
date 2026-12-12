@@ -9,6 +9,7 @@
   실패한 단계가 "사전 조건"으로 시작하는 test.step이면 Block (사전 조건 단계 실패).
   그 밖의 skip(테스트 계정 미확보 등)과 TS가 없는 TC는 그대로 둔다 (No Run 유지).
 - Fail·Block 행: 비고에 "결과: ..." 한 줄(결함명 기준), BTS에 이슈 주소. 결함은 reports/defects-main.json에서 찾는다.
+  issue가 null인 항목(이슈 미등록 결함 의심, 구현 차이)은 비고만 쓰고 BTS는 비운다.
 - 상단 Test Build 칸에 실행 대상을 적는다.
 - 공식 결과는 결함 버전을 Linux(scripts/test-linux.sh)에서 실행한 결과만 기입한다.
 - openpyxl이 버리는 데이터 막대 x14 설정은 양식(docs/templates/tc-template.xlsx)에서 다시 넣는다.
@@ -100,7 +101,7 @@ def load_defects(path):
     for d in data['defects']:
         for key in d['tcs']:            # "01_공통영역-10@PC"
             by_key[key] = d
-    return by_key, {d['issue'] for d in data['defects']}
+    return by_key, {d['issue'] for d in data['defects'] if d.get('issue')}
 
 
 def sheet_parts(zf):
@@ -192,7 +193,8 @@ def main():
             if value in ('Fail', 'Block'):
                 if defect:
                     groups.setdefault((value, f"{defect['id']} {defect['name']}"), []).append(project)
-                    urls.append(defect['issue'])
+                    if defect.get('issue'):         # issue가 null이면 이슈 미등록(제품 결함 의심) 또는 구현 차이
+                        urls.append(defect['issue'])
                 else:
                     groups.setdefault((value, '원인 미분류 (리포트 확인 필요)'), []).append(project)
                     warnings.append(f'{key}: {value} but not in {args.defects}')
