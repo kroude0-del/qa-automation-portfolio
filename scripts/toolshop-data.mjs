@@ -12,14 +12,19 @@ const API = process.argv[2] || process.env.TOOLSHOP_API_URL || 'http://localhost
 const ENV_FILE = new URL('../docker/toolshop/.env.test', import.meta.url);
 
 // Products the TC needs but the seed data does not contain.
-// Names use words of 4+ characters: the app's search matches whole words and
-// ignores short ones, so "Testdata Minprice" finds exactly one product (words also match as prefixes, so no name is a prefix of another).
-// tests/main/helpers.ts refers to these names (TEST_PRODUCTS).
+// The search needs 3+ characters, and the normal version only finds words from their
+// start (known defect, issues/29), so each name is searchable by a word of its own and
+// no word is the start of another word ("Testdata Minprice" finds exactly one product).
+// tests/main/helpers.ts refers to these names (TEST_PRODUCTS, PAGE_BOUNDARY).
 const PRODUCTS = [
   { name: 'Testdata Maxprice', price: 100.0, stock: 10 },  // price filter max boundary
   { name: 'Testdata Minprice', price: 10.0, stock: 10 },    // price filter min boundary, cart TCs
   { name: 'Testdata Underone', price: 0.99, stock: 10 },     // below default min (1)
   { name: 'Testdata Soldout', price: 20.0, stock: 0 },     // out of stock
+  // Page size boundary (spec v0.2 policy 2-5: 9 products per page):
+  // searching "Ninelot" gives exactly 9 results (one page), "Tenlot" gives 10 (two pages)
+  ...Array.from({ length: 9 }, (_, i) => ({ name: `Ninelot Item ${i + 1}`, price: 30.0, stock: 10 })),
+  ...Array.from({ length: 10 }, (_, i) => ({ name: `Tenlot Item ${i + 1}`, price: 30.0, stock: 10 })),
 ];
 
 async function call(method, path, body, token) {
@@ -69,7 +74,7 @@ async function main() {
     }
     const created = await call('POST', '/products', {
       name: p.name,
-      description: 'Test data for boundary and stock TCs.',
+      description: 'Test data for boundary, stock and page size TCs.',
       price: p.price,
       stock: p.stock,
       category_id: leaf.id,

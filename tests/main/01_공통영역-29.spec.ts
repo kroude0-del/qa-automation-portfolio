@@ -12,11 +12,11 @@ test('[01_공통영역-29] 언어 변경', async ({ page }) => {
     return { englishMenu };
   });
 
-  // 언어 선택 클릭 후 다른 언어 선택
+  // 언어 선택 클릭 후 다른 언어(지원 언어 중 DE) 선택
   await selectOtherLanguage(page);
 
   // 기대 결과: 메뉴, 라벨, 버튼, 안내 문구가 즉시 변경됨
-  // (지원 언어와 번역 문구는 기획서 미정이라 언어 코드가 EN이 아니게 되고 메뉴 문구가 영어와 달라지는지 확인)
-  await expect(languageButton(page)).toHaveCount(0);
+  // (번역 문구는 기획서에 없어서, 언어 코드가 DE로 바뀌고 메뉴 문구가 영어와 달라지는지 확인)
+  await expect(languageButton(page, 'DE')).toBeVisible();
   await expect(headerNav(page).getByRole('menubar')).not.toHaveText(englishMenu);
 });

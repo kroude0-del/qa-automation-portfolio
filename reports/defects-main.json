@@ -1,5 +1,5 @@
 {
-  "description": "결함 버전(sprint5-with-bugs) 제품 결함 의심 등록부. scripts/tc-results.py가 TC 엑셀의 비고·BTS 칸에 쓴다. 결함명은 reports/2026-12-11-main-defects.md와 같다.",
+  "description": "결함 버전(sprint5-with-bugs) 제품 결함 의심 등록부. scripts/tc-results.py가 TC 엑셀의 비고·BTS 칸에 쓴다. 결함명은 reports/2026-12-11-main-defects.md, reports/2026-12-13-main-defects.md와 같다.",
   "version": "sprint5-with-bugs, image 2.5",
   "defects": [
     {
@@ -13,6 +13,8 @@
       ],
       "tcs": [
         "01_공통영역-2@PC",
+        "01_공통영역-4@PC",
+        "01_공통영역-4@MO",
         "01_공통영역-23@PC",
         "01_공통영역-23@MO"
       ]
@@ -31,6 +33,7 @@
         "01_공통영역-6@MO",
         "01_공통영역-14@PC",
         "01_공통영역-15@PC",
+        "01_공통영역-16@PC",
         "01_공통영역-17@PC",
         "01_공통영역-18@PC",
         "01_공통영역-19@PC",
@@ -63,10 +66,20 @@
         "MO"
       ],
       "tcs": [
+        "01_공통영역-3@PC",
+        "01_공통영역-3@MO",
+        "01_공통영역-28@PC",
+        "01_공통영역-28@MO",
         "01_공통영역-29@PC",
         "01_공통영역-29@MO",
         "01_공통영역-31@PC",
-        "01_공통영역-31@MO"
+        "01_공통영역-31@MO",
+        "01_공통영역-50@PC",
+        "01_공통영역-50@MO",
+        "01_공통영역-51@PC",
+        "01_공통영역-51@MO",
+        "01_공통영역-52@PC",
+        "01_공통영역-52@MO"
       ]
     },
     {
@@ -96,30 +109,80 @@
         "PC"
       ],
       "tcs": [
-        "01_공통영역-10@PC"
+        "01_공통영역-10@PC",
+        "01_공통영역-47@PC"
       ]
     },
     {
       "id": "D7",
       "name": "MO에서 필터 영역이 열리지 않음",
       "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/23",
-      "severity": "Critical",
+      "severity": "Major",
       "environments": [
         "MO"
       ],
       "tcs": [
         "01_공통영역-7@MO",
         "01_공통영역-8@MO",
+        "01_공통영역-9@MO",
         "01_공통영역-10@MO",
         "01_공통영역-11@MO",
         "01_공통영역-12@MO",
         "01_공통영역-13@MO",
         "01_공통영역-14@MO",
         "01_공통영역-15@MO",
+        "01_공통영역-16@MO",
         "01_공통영역-17@MO",
         "01_공통영역-18@MO",
         "01_공통영역-19@MO",
-        "01_공통영역-20@MO"
+        "01_공통영역-20@MO",
+        "01_공통영역-46@MO",
+        "01_공통영역-47@MO",
+        "01_공통영역-48@MO"
+      ]
+    },
+    {
+      "id": "D8",
+      "name": "헤더 Categories 메뉴에 Other, Special Tools 대신 \"UNDEFINED\", \"Chainsaws\"가 표시됨",
+      "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/31",
+      "severity": "Major",
+      "environments": [
+        "PC",
+        "MO"
+      ],
+      "tcs": [
+        "01_공통영역-21@PC",
+        "01_공통영역-21@MO"
+      ]
+    },
+    {
+      "id": "D9",
+      "name": "푸터에 개인정보 처리방침(Privacy Policy) 링크가 없음",
+      "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/32",
+      "severity": "Minor",
+      "environments": [
+        "PC",
+        "MO"
+      ],
+      "tcs": [
+        "01_공통영역-41@PC",
+        "01_공통영역-41@MO",
+        "01_공통영역-44@PC",
+        "01_공통영역-44@MO"
+      ]
+    },
+    {
+      "id": "D10",
+      "name": "푸터에 버전 정보가 표시되지 않음",
+      "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/33",
+      "severity": "Minor",
+      "environments": [
+        "PC",
+        "MO"
+      ],
+      "tcs": [
+        "01_공통영역-54@PC",
+        "01_공통영역-54@MO"
       ]
     }
   ]

@@ -10,6 +10,8 @@
 
 ## 폴더
 - 기획서: docs/requirements/*.pptx (원본 수정은 요청받았을 때만)
+  - 파일명은 {기획서명}-v{버전}.pptx (예: toolshop-main-screen-spec-v0.2.pptx). 개정판은 새 파일로 추가하고 이전 버전도 보관한다
+  - 같은 기획서가 여러 버전이면 가장 높은 버전을 기준으로 TC·TS를 작성한다
 - TC 양식: docs/templates/tc-template.xlsx
 - TC 원본: tc/<명칭>_TC_<YYYYMMDD>.xlsx
   - 명칭은 기획서 표지의 서비스명 + 화면명, 공백은 _ (예: <서비스명>_<화면명>_TC_20261202.xlsx)
@@ -33,7 +35,7 @@
 ## TC 작성 (xlsx)
 - 양식을 복사해서 쓴다. 열:
   No | 대분류 | 중분류 | 소분류 | 테스트 항목 | 사전 조건 | 상세 스텝 | 기대 결과 | PC | MO | BTS | 비고 | 테스터 | 날짜 | 자동화
-- 상단 Test Build 칸 옆에 기획서 문서명과 버전을 적는다 (예: 기획서: 화면설계서 v0.1)
+- 상단 Test Build 칸 옆에 기획서 문서명과 버전을 적는다 (예: 기획서: 화면설계서 v0.2)
 - TC 식별: 시트명 + No (예: 03_<시트 이름>-12)
 - 자동화: 자동 / 수동만 쓴다. 한 행에 자동과 수동이 섞이면 행을 나눈다.
 - 결과 열 PC / MO 초기값은 No Run. 종합 시트 집계가 모든 TC 시트의 실제 TC 범위를 참조하게 한다.
@@ -87,6 +89,7 @@
   - 주소 형식·토큰 저장 위치처럼 기획서에 없고 버전마다 다른 것은 준비 단계에서만 처리한다. 검증 단계에서는 URL을 쓰지 않는다
   - 화면 조작 말고는 만들 수 없는 사전 조건(조회 조건 적용, 드롭다운 열림 등)은 화면으로 만들고, 그 화면 동작이 결함으로 막히면 Block으로 분류한다 (예: MO 필터 영역이 열리지 않음)
 - waitForTimeout 금지, web-first assertion 사용. 기대 결과마다 assertion 1개 이상
+- 정상 버전 결함(라벨 sprint5 이슈)에 걸려 실패하는 TS는 test 옵션 annotation { type: 'known issue', description: 이슈 URL }로 표시한다. 기대값은 기획서 그대로 두고, 정상 버전 검증은 known issue 외 전부 통과가 기준이다
 - 대기 시간: 요소를 못 찾을 때 오래 기다리지 않게 actionTimeout 10초, navigationTimeout 15초(playwright.config.ts), assertion 5초. toPass에는 timeout을 지정한다
 - PC / MO 화면 너비는 기획서의 반응형 기준을 따른다. 기획서에 없으면 PC = chromium 1280px, MO = webkit 390px 프로젝트로 실행
 - 로그인 계정
