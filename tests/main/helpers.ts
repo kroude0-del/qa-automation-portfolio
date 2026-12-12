@@ -201,9 +201,13 @@ export function bannerImage(page: Page): Locator {
 }
 
 // ---------------------------------------------------------------- 푸터 (MAIN-01 (12))
-/** 푸터: 화면 하단의 contentinfo 영역 (기획서 화면 "FOOTER · demo 안내 · GitHub · Privacy Policy · Banner photo") */
+/**
+ * 푸터: 기획서의 데모 안내 문구("FOOTER · demo 안내 · GitHub · Privacy Policy · Banner photo")를 감싼 영역.
+ * 기획서는 푸터의 문구·링크만 정의하고 구조(<footer>, contentinfo 등)는 정의하지 않으므로, 데모 안내 문구를 기준으로
+ * 그 문구를 감싼 요소(문구의 바로 위 요소)를 푸터로 본다.
+ */
 export function footer(page: Page): Locator {
-  return page.getByRole('contentinfo');
+  return page.getByText(/demo/i).locator('xpath=..');
 }
 
 /** 배너 사진 출처 링크: 푸터에서 소스 저장소(GitHub)와 개인정보 처리방침(Privacy Policy)이 아닌 링크 */

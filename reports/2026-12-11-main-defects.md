@@ -27,7 +27,7 @@
 | D4 | 헤더에 언어 선택이 없음 | [issues/20](https://github.com/kroude0-del/qa-automation-portfolio/issues/20) | Major | | 29, 31 | O | O |
 | D5 | 배너 이미지가 없음 | [issues/21](https://github.com/kroude0-del/qa-automation-portfolio/issues/21) | Minor | 37, 38, 45 | | O | O |
 | D6 | 상위 카테고리(Hand Tools 등)가 체크박스가 아님 | [issues/22](https://github.com/kroude0-del/qa-automation-portfolio/issues/22) | Major | 10 | | O | (Block) |
-| D7 | MO에서 필터 영역이 열리지 않음 | [issues/23](https://github.com/kroude0-del/qa-automation-portfolio/issues/23) | Critical | | 7, 8, 10~15, 17~20 | — | O |
+| D7 | MO에서 필터 영역이 열리지 않음 | [issues/23](https://github.com/kroude0-del/qa-automation-portfolio/issues/23) | Major (Critical에서 변경) | | 7, 8, 10~15, 17~20 | — | O |
 
 - D2의 14~20번은 PC에서 기대 결과 실패, MO에서는 D7 때문에 사전 조건 Block이다. 6번은 PC·MO 모두 기대 결과 실패.
 - 27번은 사용자 이름 메뉴를 여는 스텝에서, 29번은 "언어가 EN인 상태" 사전 조건에서 실패한다. 그래서 27번은 Fail, 29·31번은 Block이다.
@@ -92,7 +92,7 @@
 - 이 결함은 03_검색·필터 시트(카테고리 필터 UI)의 범위이기도 하다
 
 ### D7. MO에서 필터 영역이 열리지 않음
-- **이슈**: https://github.com/kroude0-del/qa-automation-portfolio/issues/23 (Critical)
+- **이슈**: https://github.com/kroude0-del/qa-automation-portfolio/issues/23 (Major, Critical에서 변경)
 - **영향 TC (Block)**: 01_공통영역-7, 8, 10~15, 17~20 (MO)
 - **재현 절차**
   1. MO(화면 너비 390px)에서 메인 화면에 진입한다.

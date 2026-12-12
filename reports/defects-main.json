@@ -1,5 +1,5 @@
 {
-  "description": "결함 버전(sprint5-with-bugs) 실패 원인 등록부. scripts/tc-results.py가 TC 엑셀의 비고·BTS 칸에 쓴다. 결함명은 reports/2026-12-11-main-defects.md와 같다. issue가 null인 항목은 이슈를 등록하지 않은 것: N = 제품 결함 의심(이슈 미등록), I = 구현 차이(기획서 위반이 아니라 화면 구조 차이로 TS가 대상을 찾지 못함)",
+  "description": "결함 버전(sprint5-with-bugs) 제품 결함 의심 등록부. scripts/tc-results.py가 TC 엑셀의 비고·BTS 칸에 쓴다. 결함명은 reports/2026-12-11-main-defects.md, reports/2026-12-13-main-defects.md와 같다.",
   "version": "sprint5-with-bugs, image 2.5",
   "defects": [
     {
@@ -117,7 +117,7 @@
       "id": "D7",
       "name": "MO에서 필터 영역이 열리지 않음",
       "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/23",
-      "severity": "Critical",
+      "severity": "Major",
       "environments": [
         "MO"
       ],
@@ -142,10 +142,10 @@
       ]
     },
     {
-      "id": "N1",
-      "name": "헤더 Categories 메뉴에 Other, Special Tools 대신 \"UNDEFINED\", \"Chainsaws\"가 나옴 (이슈 미등록)",
-      "issue": null,
-      "severity": null,
+      "id": "D8",
+      "name": "헤더 Categories 메뉴에 Other, Special Tools 대신 \"UNDEFINED\", \"Chainsaws\"가 표시됨",
+      "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/31",
+      "severity": "Major",
       "environments": [
         "PC",
         "MO"
@@ -156,10 +156,10 @@
       ]
     },
     {
-      "id": "N2",
-      "name": "푸터에 Privacy Policy 링크가 없음 (이슈 미등록)",
-      "issue": null,
-      "severity": null,
+      "id": "D9",
+      "name": "푸터에 개인정보 처리방침(Privacy Policy) 링크가 없음",
+      "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/32",
+      "severity": "Minor",
       "environments": [
         "PC",
         "MO"
@@ -172,10 +172,10 @@
       ]
     },
     {
-      "id": "N3",
-      "name": "푸터에 버전 정보가 없음 (이슈 미등록)",
-      "issue": null,
-      "severity": null,
+      "id": "D10",
+      "name": "푸터에 버전 정보가 표시되지 않음",
+      "issue": "https://github.com/kroude0-del/qa-automation-portfolio/issues/33",
+      "severity": "Minor",
       "environments": [
         "PC",
         "MO"
@@ -183,30 +183,6 @@
       "tcs": [
         "01_공통영역-54@PC",
         "01_공통영역-54@MO"
-      ]
-    },
-    {
-      "id": "I1",
-      "name": "구현 차이: 푸터가 푸터 영역(contentinfo)으로 표시되지 않음. 문구·링크는 있음",
-      "issue": null,
-      "severity": null,
-      "environments": [
-        "PC",
-        "MO"
-      ],
-      "tcs": [
-        "01_공통영역-39@PC",
-        "01_공통영역-39@MO",
-        "01_공통영역-40@PC",
-        "01_공통영역-40@MO",
-        "01_공통영역-42@PC",
-        "01_공통영역-42@MO",
-        "01_공통영역-43@PC",
-        "01_공통영역-43@MO",
-        "01_공통영역-49@PC",
-        "01_공통영역-49@MO",
-        "01_공통영역-55@PC",
-        "01_공통영역-55@MO"
       ]
     }
   ]
