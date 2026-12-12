@@ -2,7 +2,7 @@
 
 ## Application Overview
 
-TC 원본 `tc/Toolshop_메인_TC_20261202.xlsx`의 `01_공통영역` 시트에서 TS 대상만 옮긴 계획이다. 대상은 자동화가 "자동"이고 비고에 "확인 필요"·"테스트 데이터 확보 필요"가 없는 TC 행이다. TC 1행 = 테스트 1개.
+TC 원본 `tc/Toolshop_메인_TC_20261211.xlsx`의 `01_공통영역` 시트에서 TS 대상만 옮긴 계획이다. 대상은 자동화가 "자동"이고 비고에 "확인 필요"·"테스트 데이터 확보 필요"가 없는 TC 행이다. TC 1행 = 테스트 1개.
 
 **공통 규칙** (CLAUDE.md TS 규칙을 따른다)
 - 실행 URL은 `playwright.config.ts`의 baseURL. 로컬 Docker는 `BASE_URL=http://localhost:4200`. `page.goto('/')`처럼 상대 경로를 쓴다.

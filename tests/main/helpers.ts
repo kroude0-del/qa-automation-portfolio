@@ -187,26 +187,42 @@ export function bannerImage(page: Page): Locator {
 }
 
 // ---------------------------------------------------------------- 범위 밖 화면의 준비 동작
+// ---------------------------------------------------------------- 사전 조건 (검증 대상이 아닌 방법으로 만든다)
+/*
+ * 사전 조건은 검증 대상이 아닌 방법(주소로 바로 열기, API)으로 만든다.
+ * 그래야 한 기능의 결함이 그 기능을 쓰지 않는 다른 TC의 사전 조건을 막지 않는다.
+ * 검증 단계에서는 URL을 쓰지 않는다 (도착 화면의 요소로 확인).
+ * 주소 형식과 토큰 저장 위치는 기획서 항목이 아니고 버전마다 달라서(경로 / 해시, localStorage / sessionStorage)
+ * 준비 단계에서만 두 형식을 모두 처리한다.
+ */
 const API_URL = process.env.TOOLSHOP_API_URL || 'http://localhost:8091';
+
+/** 화면을 주소로 바로 연다. 경로 주소로 열리지 않으면(ready가 안 보이면) 해시 주소로 연다. */
+export async function openScreen(page: Page, path: string, ready: Locator) {
+  await page.goto(path);
+  const opened = await ready.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
+  if (!opened) {
+    await page.goto(`/#${path}`);
+  }
+  await expect(ready).toBeVisible();
+}
+
+/** 사전 조건: 문의하기 화면에 진입한 상태 (헤더 메뉴를 쓰지 않고 주소로 연다) */
+export async function openContactScreen(page: Page) {
+  await openScreen(page, '/contact', page.getByRole('heading', { name: 'Contact' }));
+}
 
 /**
  * 테스트 데이터 상품의 상세 화면을 연다 (상품 상세는 이 시트 범위 밖이라 준비 동작).
  * 메인 목록의 구성·순서(기본 가격 범위, 정렬)와 검색 기능에 의존하지 않도록 API로 상품 ID를 찾아 바로 연다.
- * 주소 형식은 기획서에 없고 버전마다 다르므로(경로 / 해시) 경로로 열리지 않으면 해시 주소로 연다.
  */
 export async function openProductDetail(page: Page, productName: string) {
   const res = await page.request.get(`${API_URL}/products/search?q=${encodeURIComponent(productName)}`);
   expect(res.ok()).toBe(true);
   const product = (await res.json()).data.find((p: { name: string }) => p.name === productName);
   expect(product, `test data product "${productName}" (scripts/toolshop-data.mjs)`).toBeTruthy();
-  const addButton = page.getByRole('button', { name: /add to cart/i });
-  await page.goto(`/product/${product.id}`);
-  const opened = await addButton.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
-  if (!opened) {
-    await page.goto(`/#/product/${product.id}`);
-  }
+  await openScreen(page, `/product/${product.id}`, page.getByRole('button', { name: /add to cart/i }));
   await expect(page.getByText(productName).first()).toBeVisible();
-  await expect(addButton).toBeVisible();
 }
 
 /**
@@ -255,19 +271,17 @@ export function loginCredentials(testInfo: TestInfo) {
 }
 
 /**
- * 헤더의 Sign in으로 로그인 화면에 가서 로그인한다 (로그인 화면은 범위 밖이라 helper).
- * 로그인 완료는 로그인 화면을 벗어난 것으로 확인한다. 헤더의 사용자 이름은 TC(25번 등)에서 확인한다.
- * 실패해도 다시 시도하지 않는다.
+ * 사전 조건: 로그인한 상태. 로그인 화면(UI)을 쓰지 않고 API로 토큰을 받아, 앱이 토큰을 읽는 저장소에 넣는다.
+ * 이후 page.goto로 여는 화면은 로그인 상태로 열린다. 로그인에 실패해도 다시 시도하지 않는다.
  */
-export async function login(page: Page, testInfo: TestInfo) {
+export async function loginByApi(page: Page, testInfo: TestInfo) {
   const { email, password } = loginCredentials(testInfo);
-  await page.goto('/');
-  await openHeaderMenu(page);
-  await headerNav(page).getByRole('link', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('textbox', { name: /e-?mail/i }).fill(email);
-  await page.getByLabel(/password/i).or(page.getByRole('textbox', { name: /password/i })).first().fill(password);
-  const submit = loginButton(page);
-  await submit.click();
-  // 로그인 폼이 사라지면(다음 화면으로 이동하면) 로그인 완료
-  await expect(submit).toBeHidden();
+  const res = await page.request.post(`${API_URL}/users/login`, { data: { email, password } });
+  expect(res.ok(), 'API login with the test account').toBe(true);
+  const token: string = (await res.json()).access_token;
+  expect(token).toBeTruthy();
+  await page.addInitScript((value) => {
+    localStorage.setItem('auth-token', value);
+    sessionStorage.setItem('auth-token', value);
+  }, token);
 }
